@@ -16,7 +16,7 @@ Complete this table after training the baseline model (Problem 2). Include the s
 
 | Model | Validation PPL ↓ | Test PPL ↓ | Parameters |
 | :--- | ---: | ---: | ---: |
-| Baseline (Problem 2) | [TODO] | [TODO] | [TODO] |
+| Baseline (Problem 2) | 8.1922 | 8.0690 | 4,902,400 |
 
 **Report:** [Final report PDF](report/final_report.pdf) (create the `report/` directory yourself).
 
@@ -133,7 +133,7 @@ Keep the optional model within 5M parameters and use the same dataset and evalua
 
 | Method / change (optional) | Validation PPL ↓ | Parameters |
 | :--- | ---: | ---: |
-| Baseline (Problem 2) | [TODO] | [TODO] |
+| Baseline (Problem 2) | 8.1922 | 4,902,400 |
 | Your experiment | [TODO] | [TODO] |
 
 Add rows as needed if you attempt this problem; otherwise, you may omit this table. Make a separate, meaningful commit for each improvement or experiment, and push your changes to GitHub as you work.
