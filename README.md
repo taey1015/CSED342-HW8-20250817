@@ -134,7 +134,37 @@ Keep the optional model within 5M parameters and use the same dataset and evalua
 | Method / change (optional) | Validation PPL ↓ | Parameters |
 | :--- | ---: | ---: |
 | Baseline (Problem 2) | 8.1922 | 4,902,400 |
-| Your experiment | [TODO] | [TODO] |
+| **Final: pre-norm + Muon** (`runs/refinement`, seed 2026; test PPL 4.9664) | **5.0268** | 4,902,912 |
+
+Sweep results below are the mean ± standard deviation over seeds 42, 0 and 1234, all with the baseline budget (batch 16 × 5,000 steps) unless noted. The baseline itself gives 8.1458 ± 0.0751 over these seeds.
+
+| Method / change (optional) | Validation PPL ↓ | Parameters |
+| :--- | ---: | ---: |
+| Baseline, 3 seeds (post-norm, AdamW lr 3e-4) | 8.1458 ± 0.0751 | 4,902,400 |
+| A. Attention heads 1 / 2 / 4 / 16 / 32 (8 = baseline) | 8.4617 / 8.3113 / 8.1625 / 8.1542 / 8.2105 | 4,902,400 |
+| B. Depth × width: 4×312 (best) … 16×152 (worst) | 8.0301 … 9.4515 | 4.56M–4.98M |
+| C. AdamW lr 8e-4 (≥ 1e-3 diverges with post-norm) | 5.8209 ± 0.0180 | 4,902,400 |
+| C. Muon lr 0.005 (+ AdamW 3e-3 for embeddings/norms) | 5.1501 ± 0.0063 | 4,902,400 |
+| D. Pre-norm, AdamW lr 3e-4 | 6.8436 ± 0.0467 | 4,902,912 |
+| D. Pre-norm, AdamW lr 2e-3 (stable up to 4e-3) | 5.4221 ± 0.0141 | 4,902,912 |
+| D. **Pre-norm + Muon** (final recipe) | **5.0083 ± 0.0043** | 4,902,912 |
+| D. Pre-norm + Muon, depth 4 … 16 layers (depth no longer hurts) | 5.0083 … 5.1120 | 4.57M–4.98M |
+| F. Batch 8 × 10,000 steps (same tokens; best batch size) | 6.9976 ± 0.0951 | 4,902,400 |
+| E. Longer training, baseline, 40,000 steps (8× budget) | 4.4726 ± 0.0082 | 4,902,400 |
+| E. Longer training, pre-norm + Muon, 40,000 steps (8× budget) | 4.1931 ± 0.0076 | 4,902,912 |
+
+All rows, figures and per-run values: [experiments/results/results.md](experiments/results/results.md). E uses 8× the training budget and is not comparable with the other rows.
+
+Reproduce (the final recipe is the default of `model_refined_config.py` plus `configs/refined.json`):
+
+```bash
+python train.py --module model_refined --config configs/refined.json --out runs/refinement --device auto
+python evaluate.py --module model_refined --checkpoint runs/refinement/best.pt --split val
+python evaluate.py --module model_refined --checkpoint runs/refinement/best.pt --split test
+python sample.py --checkpoint runs/refinement/best.pt --prompt "Once upon a time"
+python experiments/run_sweep.py heads depth adamw muon prenorm prenorm_lr prenorm_muon batch long_base long_best --gpus 0 1 2 3 4 5 --per-gpu 3
+python experiments/summarize.py
+```
 
 Add rows as needed if you attempt this problem; otherwise, you may omit this table. Make a separate, meaningful commit for each improvement or experiment, and push your changes to GitHub as you work.
 
